@@ -1,0 +1,24 @@
+using System;
+using System.IO;
+using System.Drawing;
+using System.Linq;
+using System.Reflection;
+using System.Windows.Forms;
+using System.Xml.Linq;
+using Folienwerk;
+class PresenterRegression {
+ static BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
+ static void Check(bool ok,string name){if(!ok)throw new Exception(name);Console.WriteLine("PASS "+name);}
+ static object Field(object o,string name){return o.GetType().GetField(name,flags).GetValue(o);}
+ [STAThread] static void Main(string[] args){try{Run(args[0]);}catch(Exception ex){Console.WriteLine(ex);Environment.ExitCode=1;}}
+ static void Run(string dir){Directory.CreateDirectory(dir);var d=Deck.Fresh();d.Slides[0].Notes="Begrüßung & Einführung <Start>\nZweite Zeile mit Umlauten: äöü";d.Slides[0].NotesDirty=true;d.Slides[0].Animations.Add(new ObjectAnimation{TargetKey=d.Slides[0].Items[0].Key,Effect=AnimationEffect.Erscheinen});d.Slides.Add(new Slide{Notes="Notizen zur zweiten Folie",NotesDirty=true});d.Slides[1].Items.Add(new Item{Text="Zweite Folie"});string file=Path.Combine(dir,"presenter-notes.pptx");d.Save(file);var loaded=Deck.Open(file);
+  Check(loaded.Slides[0].Notes==d.Slides[0].Notes&&loaded.Slides[1].Notes==d.Slides[1].Notes,"Standard-PPTX-Notizen mit Unicode und mehreren Absätzen speichern/öffnen");
+  var clone=loaded.Copy();clone.Slides[0].Notes="Kopie geändert";Check(loaded.Slides[0].Notes!=clone.Slides[0].Notes,"Notizen in Undo-Kopie unabhängig");
+  var duplicate=loaded.Slides[0].Copy();duplicate.Part="";duplicate.Notes="Notiz nur auf Duplikat";duplicate.NotesDirty=true;loaded.Slides.Add(duplicate);loaded.Save(Path.Combine(dir,"duplicated-notes.pptx"));var duplicated=Deck.Open(Path.Combine(dir,"duplicated-notes.pptx"));Check(duplicated.Slides[0].Notes==d.Slides[0].Notes&&duplicated.Slides[2].Notes=="Notiz nur auf Duplikat","Duplizierte Folie erhält eigene Notizen");
+  foreach(var slide in duplicated.Slides){var notes=duplicated.Related(slide.Part,"/notesSlide");var back=duplicated.Related(notes.Value.Key,"/slide");Check(back.Value.Key==slide.Part,"Notizenteil verweist auf richtige Folie");}
+  duplicated.Slides[0].Notes="";duplicated.Slides[0].NotesDirty=true;duplicated.Save(Path.Combine(dir,"cleared-notes.pptx"));Check(Deck.Open(Path.Combine(dir,"cleared-notes.pptx")).Slides[0].Notes=="","Leeren von Referentennotizen bleibt gespeichert");
+  var a=new DisplayChoice{Name="audience",Bounds=new Rectangle(1920,0,2560,1440),WorkingArea=new Rectangle(1920,0,2560,1400)};var b=new DisplayChoice{Name="speaker",Bounds=new Rectangle(-1920,0,1920,1080),WorkingArea=new Rectangle(-1920,0,1920,1040)};Check(DisplayChoice.Distinct(a,b)&&!DisplayChoice.Distinct(a,a),"Monitorwahl trennt Publikum und Referentenansicht inklusive negativer Koordinaten");
+  using(var presenter=new PresenterWindow(d,0,a,b)){var audience=(PresentationWindow)Field(presenter,"audience");audience.RestartSlide();var live=(Canvas)Field(presenter,"live");var next=(Canvas)Field(presenter,"next");var notes=(TextBox)Field(presenter,"notes");Check(notes.Text.Contains("Begrüßung")&&notes.ReadOnly,"Referentenansicht zeigt private aktuelle Notizen");Check(ReferenceEquals(live.Slide,d.Slides[0])&&ReferenceEquals(next.Slide,d.Slides[1]),"Aktuelle und nächste Folie korrekt zugeordnet");Check(ReferenceEquals(live.Animation,audience.CurrentPlayer),"Referentenvorschau teilt denselben Animationszustand mit Publikum");Check((Rectangle)Field(audience,"audienceBounds")==a.Bounds&&!((Label)Field(audience,"hint")).Visible,"Publikumsfenster hat gewählte Monitorgrenzen und keine Bedienhinweise");Check(audience.Controls.OfType<TextBox>().Count()==0,"Publikumsfenster enthält keine Notizenfelder");audience.AdvancePresentation();Check(audience.CurrentIndex==0,"Nächster Klick spielt Effekt statt sofort Folie zu wechseln");audience.SkipToNextSlide();Check(audience.CurrentIndex==1&&notes.Text.Contains("zweiten")&&next.Slide==null,"Folienwechsel synchronisiert Notizen und Ende-Vorschau");audience.PreviousSlide();Check(audience.CurrentIndex==0&&notes.Text.Contains("Begrüßung"),"Zurück aktualisiert aktuelle Notizen");typeof(PresenterWindow).GetMethod("SwapScreens",flags).Invoke(presenter,null);Check((Rectangle)Field(audience,"audienceBounds")==b.Bounds&&((DisplayChoice)Field(presenter,"speakerScreen")).Name==a.Name,"Bildschirme tauschen verschiebt beide Fenster");}
+  string external=Path.Combine(dir,"external-notes.pptx");if(File.Exists(external)){var imported=Deck.Open(external);Check(imported.Slides[0].Notes=="Externe PowerPoint-Notiz\nAbsatz zwei","Import fremder Standardnotizen");imported.Slides[0].Notes="In Folienwerk bearbeitet";imported.Slides[0].NotesDirty=true;imported.Save(Path.Combine(dir,"external-notes-edited.pptx"));Check(Deck.Open(Path.Combine(dir,"external-notes-edited.pptx")).Slides[0].Notes=="In Folienwerk bearbeitet","Fremde Notizen bearbeiten und erneut öffnen");}
+ }
+}
