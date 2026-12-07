@@ -1,10 +1,10 @@
-## FolienWerk 1.6.0
+## FolienWerk 1.7.0
 
-- Updates über das Menü **Hilfe & Updates → Updates suchen**.
-- Optionale Prüfung beim Programmstart, standardmäßig ausgeschaltet.
-- Installation pro Benutzer ohne Administratorrechte und stabiler Startmenüeintrag.
-- Downloads ausschließlich aus den Releases dieses Repositories, SHA-256-Prüfung und Versionsprüfung vor der Installation.
-- Ungespeicherte Präsentationen können vor dem Neustart gespeichert werden.
-- Vollständiger Quellcode, Windows-Build und Regressionstests im Repository.
+- Windows-Installer mit Assistent, Installation ohne Administratorrechte und Deinstallation über Windows.
+- Desktopverknüpfung standardmäßig aktiviert; Startmenüverknüpfung immer enthalten.
+- Eigenes FolienWerk-Symbol in App, Launcher, Installer und Verknüpfungen; Auflösungen von 16 bis 256 Pixel.
+- Installer und automatische Updates verwenden dieselben Versionsordner und denselben stabilen Launcher.
+- Bei Updates bleibt die im Installer gewählte Desktopverknüpfungs-Einstellung erhalten.
+- Automatischer Installer-Build, Installations-/Deinstallationstest und Symbolprüfung in GitHub Actions.
 
-ZIP vollständig entpacken und `Folienwerk-Windows.exe` starten. Danach unter **Hilfe & Updates → Für diesen Benutzer installieren** installieren. Künftig FolienWerk über den Startmenüeintrag starten, damit nach einem Update die aktuelle Version geöffnet wird.
+**Empfohlen:** `FolienWerk-Setup-1.7.0.exe` herunterladen und starten. Danach über die Desktop- oder Startmenüverknüpfung öffnen. Das portable ZIP ist weiterhin verfügbar. Updates wie bisher unter **Hilfe & Updates → Updates suchen**.

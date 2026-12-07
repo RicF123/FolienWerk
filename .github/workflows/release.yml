@@ -26,6 +26,12 @@ jobs:
       - name: Package and checksum
         shell: pwsh
         run: ./scripts/Package.ps1
+      - name: Build Windows installer
+        shell: pwsh
+        run: ./scripts/Build-Installer.ps1
+      - name: Test installation and shortcuts
+        shell: pwsh
+        run: ./scripts/Test-Installer.ps1
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
@@ -33,6 +39,8 @@ jobs:
           path: |
             dist/FolienWerk-Windows.zip
             dist/FolienWerk-Windows.zip.sha256
+            dist/FolienWerk-Setup-*.exe
+            dist/FolienWerk-Setup-*.exe.sha256
       - name: Publish new stable version
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         shell: pwsh
@@ -48,5 +56,5 @@ jobs:
             Write-Output "Release $tag existiert bereits; keine bestehenden Assets überschrieben."
             exit 0
           }
-          gh release create $tag dist/FolienWerk-Windows.zip dist/FolienWerk-Windows.zip.sha256 --target $env:GITHUB_SHA --title "FolienWerk $version" --notes-file RELEASE_NOTES.md --latest
+          gh release create $tag dist/FolienWerk-Windows.zip dist/FolienWerk-Windows.zip.sha256 "dist/FolienWerk-Setup-$version.exe" "dist/FolienWerk-Setup-$version.exe.sha256" --target $env:GITHUB_SHA --title "FolienWerk $version" --notes-file RELEASE_NOTES.md --latest
           if ($LASTEXITCODE -ne 0) { throw 'Veröffentlichung fehlgeschlagen.' }

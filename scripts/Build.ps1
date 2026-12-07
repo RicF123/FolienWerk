@@ -21,9 +21,9 @@ $manifest = [IO.File]::ReadAllText((Join-Path $repoRoot 'src/Folienwerk.manifest
 [IO.File]::WriteAllText((Join-Path $buildRoot 'Folienwerk.manifest'), $manifest)
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'src') -Filter '*.cs' | ForEach-Object FullName)
 $references = @('/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Xml.Linq.dll','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Net.Http.dll','/r:System.Web.Extensions.dll')
-& $compiler /nologo /target:winexe /optimize+ "/win32manifest:$buildRoot\Folienwerk.manifest" "/out:$OutputDirectory\Folienwerk-Windows.exe" $references $sources (Join-Path $buildRoot 'AssemblyInfo.cs')
+& $compiler /nologo /target:winexe /optimize+ "/win32icon:$repoRoot\assets\FolienWerk.ico" "/resource:$repoRoot\assets\FolienWerk.ico,FolienWerk.AppIcon.ico" "/win32manifest:$buildRoot\Folienwerk.manifest" "/out:$OutputDirectory\Folienwerk-Windows.exe" $references $sources (Join-Path $buildRoot 'AssemblyInfo.cs')
 if ($LASTEXITCODE -ne 0) { throw 'App-Build fehlgeschlagen.' }
-& $compiler /nologo /target:winexe /optimize+ "/out:$OutputDirectory\FolienWerk-Start.exe" /r:System.Windows.Forms.dll (Join-Path $repoRoot 'launcher/Launcher.cs') (Join-Path $buildRoot 'AssemblyInfo.cs')
+& $compiler /nologo /target:winexe /optimize+ "/win32icon:$repoRoot\assets\FolienWerk.ico" "/out:$OutputDirectory\FolienWerk-Start.exe" /r:System.Windows.Forms.dll (Join-Path $repoRoot 'launcher/Launcher.cs') (Join-Path $buildRoot 'AssemblyInfo.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Launcher-Build fehlgeschlagen.' }
 Copy-Item -LiteralPath (Join-Path $repoRoot 'src/Folienwerk-Windows.exe.config') -Destination $OutputDirectory -Force
 Copy-Item -LiteralPath (Join-Path $repoRoot 'Anleitung.md') -Destination $OutputDirectory -Force

@@ -1,5 +1,9 @@
 # Folienwerk für Windows
 
+## Version 1.7.0: Windows-Installer und App-Symbol
+
+FolienWerk-Setup-1.7.0.exe starten. Der Installer richtet die App ohne Administratorrechte ein und erstellt eine Startmenüverknüpfung sowie standardmäßig eine Desktopverknüpfung. Diese lässt sich während der Installation abwählen. App, Setup und Verknüpfungen verwenden das neue violette FolienWerk-Symbol. Die Deinstallation ist über Windows „Installierte Apps“ möglich. Installation, Verknüpfungsziele und -symbole sowie Deinstallation wurden in einer isolierten Testvariante geprüft.
+
 ## Version 1.5.3: Nur die Foliennummer anzeigen
 
 Automatische Foliennummern werden ohne Hintergrundfläche und ohne Rahmen dargestellt. Auch zuvor gespeicherte helle Nummernkästen werden transparent dargestellt. Der PPTX-Export enthält weder Füllung noch sichtbare Kontur der Nummer. Transparenz in der Darstellung sowie im Export wurde geprüft.

@@ -4,7 +4,9 @@ Eigenständiger PPTX-Editor für Windows, ohne Microsoft Office. Enthält Texte,
 
 ## Herunterladen und installieren
 
-Das aktuelle ZIP unter [GitHub Releases](https://github.com/RicF123/FolienWerk/releases/latest) herunterladen und vollständig entpacken. `Folienwerk-Windows.exe` starten. Für eine Installation ohne Administratorrechte **Hilfe & Updates → Für diesen Benutzer installieren** wählen. Danach den Startmenüeintrag **FolienWerk** benutzen.
+Unter [GitHub Releases](https://github.com/RicF123/FolienWerk/releases/latest) die Datei **FolienWerk-Setup-<Version>.exe** herunterladen und starten. Sie installiert FolienWerk für den aktuellen Benutzer ohne Administratorrechte. Desktop- und Startmenüverknüpfungen starten über den stabilen Launcher immer die aktive Version. Die Desktopverknüpfung ist vorausgewählt und lässt sich im Assistenten abwählen. Die App hat ein eigenes Symbol in EXE, Taskleiste und Verknüpfungen.
+
+Alternativ das portable ZIP vollständig entpacken und `Folienwerk-Windows.exe` starten. Die bisherigen ZIP-Updates bleiben kompatibel. Eine Installation lässt sich in Windows unter **Installierte Apps → FolienWerk → Deinstallieren** entfernen. Bei Aktualisierungen zusätzlich erzeugte alte Versionsordner können als Rückfallebene bestehen bleiben.
 
 Erfordert Windows mit .NET Framework 4.7.2 oder neuer. Die Anwendung wird als unsigniertes portables Windows-Programm bereitgestellt.
 
@@ -24,9 +26,13 @@ In PowerShell aus dem Repository:
 ./scripts/Build.ps1
 ./scripts/Test.ps1
 ./scripts/Package.ps1
+./scripts/Build-Installer.ps1
+./scripts/Test-Installer.ps1
 ```
 
-Der Build verwendet den mit Windows gelieferten .NET-Framework-C#-Compiler und benötigt keine NuGet-Pakete. Ausgaben liegen in `dist/`; `build/` enthält generierte Versionsinformationen.
+Der App-Build verwendet den mit Windows gelieferten .NET-Framework-C#-Compiler und benötigt keine NuGet-Pakete. Ausgaben liegen in `dist/`; `build/` enthält generierte Versionsinformationen. Der Installer-Build lädt den offiziellen Inno-Setup-Compiler 6.7.3, prüft dessen festgelegte SHA-256-Summe und entpackt ihn nur portabel in `build/tools/`. Der Installer-Test baut eine separate Variante mit allen Installations-/Verknüpfungspfaden im Testordner und ohne Windows-Deinstallationsregistrierung.
+
+Die Vektorquelle des Symbols liegt in `assets/FolienWerk.svg`; `tools/IconBuilder.cs` erzeugt das Windows-ICO mit neun Größen und die PNG-Vorschau. Die erzeugten Symbole sind eingecheckt, damit der Standard-Build keine Grafikkonvertierung benötigt.
 
 ## Eine neue Version veröffentlichen
 
@@ -34,7 +40,7 @@ Der Build verwendet den mit Windows gelieferten .NET-Framework-C#-Compiler und b
 2. `RELEASE_NOTES.md` aktualisieren.
 3. Änderungen nach `main` pushen.
 
-GitHub Actions baut und testet die App auf Windows. Bei Erfolg und einer noch nicht veröffentlichten Versionsnummer erstellt der Workflow einen Tag und ein GitHub Release mit `FolienWerk-Windows.zip` und der zugehörigen SHA-256-Datei. Ein bestehendes Release wird nicht überschrieben. Ohne Änderung an `VERSION` laufen Build und Tests, aber es entsteht kein neues Release. Der Workflow kann auch manuell gestartet werden; Veröffentlichungen sind auf `main` beschränkt.
+GitHub Actions baut und testet App und Installer auf Windows. Bei Erfolg und einer noch nicht veröffentlichten Versionsnummer erstellt der Workflow einen Tag und ein GitHub Release mit portablem ZIP, Windows-Setup und beiden SHA-256-Dateien. Ein bestehendes Release wird nicht überschrieben. Ohne Änderung an `VERSION` laufen Build und Tests, aber es entsteht kein neues Release. Der Workflow kann auch manuell gestartet werden; Veröffentlichungen sind auf `main` beschränkt.
 
 ## Dateikompatibilität
 
